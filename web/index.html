@@ -194,6 +194,15 @@ body{background:var(--color-bg);overscroll-behavior:none}
 <div style="grid-column:1 / -1;font-size:12px;color:var(--color-neutral-700)">{{ sr.note }}</div>
 </div>
 </sc-for>
+<button class="btn btn-ghost" onClick="{{ toggleStepsAll }}" style="align-self:flex-start;padding-left:0;font-size:13px"><i class="{{ stepsAllIcon }}"></i>{{ stepsAllLabel }}</button>
+<sc-if value="{{ stepsAll }}">
+<div style="display:flex;flex-direction:column;font-size:13px">
+<div style="display:grid;grid-template-columns:{{ stepCols }};padding:6px 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--color-neutral-700);border-top:1px solid var(--color-divider)"><span>Day</span><sc-for list="{{ stepHead }}" as="h" hint-placeholder-count="2"><span style="text-align:right">{{ h.name }}</span></sc-for></div>
+<sc-for list="{{ stepDays }}" as="sd" hint-placeholder-count="5"><button onClick="{{ sd.edit }}" style="display:grid;grid-template-columns:{{ stepCols }};align-items:baseline;padding:7px 4px;margin:0 -4px;border:0;border-top:1px solid var(--color-divider);background:{{ sd.bg }};font-family:var(--font-body);font-size:13px;color:var(--color-text);text-align:left;cursor:pointer"><span>{{ sd.label }}</span><sc-for list="{{ sd.cells }}" as="sc" hint-placeholder-count="2"><span style="text-align:right;font-weight:{{ sc.weight }};color:{{ sc.color }}">{{ sc.v }}</span></sc-for></button></sc-for>
+<div style="display:grid;grid-template-columns:{{ stepCols }};padding:7px 0;border-top:2px solid var(--color-text);font-weight:600"><span>Total · avg</span><sc-for list="{{ stepFoot }}" as="sf" hint-placeholder-count="2"><span style="text-align:right">{{ sf.v }}</span></sc-for></div>
+</div>
+<div style="font-size:12px;color:var(--color-neutral-700)">Tap a day to fill in or fix it. Bold = 6,000+ steps.</div>
+</sc-if>
 <div style="font-size:12px;line-height:1.5;color:var(--color-neutral-700)">Copy the number from your watch or phone each evening. 6,000+ steps = 10 XP, 10,000+ = 20 XP, 15,000+ = 30 XP.</div>
 </div>
 
@@ -217,6 +226,11 @@ body{background:var(--color-bg);overscroll-behavior:none}
 </button>
 </sc-for>
 <sc-if value="{{ noHomePlans }}"><div style="font-size:15px;color:var(--color-neutral-700);font-style:italic">Nothing planned yet. Tap + to add, or import from your cruise app.</div></sc-if>
+</div>
+<div style="display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-4);border:1px dashed var(--color-neutral-400);border-radius:var(--radius-lg)">
+<div style="font-size:16px;font-weight:600">{{ endHead }}</div>
+<div style="font-size:13px;line-height:1.5;color:var(--color-neutral-700)">{{ endNote }}</div>
+<button class="btn btn-secondary" onClick="{{ endCruise }}" style="align-self:flex-start"><i class="ph-duotone ph-flag-checkered"></i>{{ endLabel }}</button>
 </div>
 </div>
 </sc-if>
@@ -698,6 +712,14 @@ body{background:var(--color-bg);overscroll-behavior:none}
 </button>
 </sc-for>
 <sc-if value="{{ noPast }}"><div style="font-size:15px;color:var(--color-neutral-700);font-style:italic">Finished cruises move here with a wrap-up.</div></sc-if>
+<div style="display:flex;flex-direction:column;gap:var(--space-3);margin-top:var(--space-2)">
+<h2 style="margin:0;font-size:22px">Compare cruises</h2>
+<div class="scr" style="overflow-x:auto;margin:0 -20px;padding:0 20px"><div style="display:grid;grid-template-columns:{{ cmp.cols }};font-size:13px;width:max-content;min-width:100%">
+<span style="padding:6px 10px 6px 0;position:sticky;left:0;background:var(--color-bg)"></span><sc-for list="{{ cmp.heads }}" as="h" hint-placeholder-count="2"><span style="padding:6px 0 6px 12px;text-align:right;font-weight:600;line-height:1.25">{{ h.ship }}<br><span style="font-weight:400;color:var(--color-neutral-700)">{{ h.when }}</span></span></sc-for>
+<sc-for list="{{ cmp.rows }}" as="r" hint-placeholder-count="10"><span style="padding:6px 10px 6px 0;border-top:1px solid var(--color-divider);position:sticky;left:0;background:var(--color-bg);color:var(--color-neutral-800);font-weight:{{ r.w }}">{{ r.k }}</span><sc-for list="{{ r.v }}" as="c" hint-placeholder-count="2"><span style="padding:6px 0 6px 12px;border-top:1px solid var(--color-divider);text-align:right;white-space:nowrap">{{ c }}</span></sc-for></sc-for>
+</div></div>
+<div style="font-size:12px;color:var(--color-neutral-700)">Every cruise you’ve added, newest first. Swipe sideways if there are more.</div>
+</div>
 <button class="btn btn-secondary" onClick="{{ wrapActive }}" style="align-self:flex-start"><i class="ph-duotone ph-newspaper"></i>Preview this cruise’s wrap-up</button>
 </div>
 </sc-if>
@@ -732,6 +754,15 @@ body{background:var(--color-bg);overscroll-behavior:none}
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)">
 <sc-for list="{{ wr.stats }}" as="x" hint-placeholder-count="3"><div><div style="font-size:34px;font-weight:600;line-height:1">{{ x.v }}</div><div style="font-size:12px;color:var(--color-neutral-700)">{{ x.k }}</div></div></sc-for>
 </div>
+<div style="display:flex;flex-direction:column;gap:var(--space-3)"><h2 style="margin:0;font-size:22px">The scorecard</h2>
+<div class="scr" style="overflow-x:auto"><div style="display:grid;grid-template-columns:{{ wr.cols }};font-size:14px;min-width:100%">
+<span style="padding:6px 8px 6px 0"></span><sc-for list="{{ wr.heads }}" as="h" hint-placeholder-count="2"><span style="padding:6px 0 6px 8px;text-align:right;font-weight:600;white-space:nowrap">{{ h.name }}</span></sc-for>
+<sc-for list="{{ wr.rows }}" as="r" hint-placeholder-count="10"><span style="padding:6px 8px 6px 0;border-top:1px solid var(--color-divider);color:var(--color-neutral-800)">{{ r.k }}</span><sc-for list="{{ r.v }}" as="c" hint-placeholder-count="2"><span style="padding:6px 0 6px 8px;border-top:1px solid var(--color-divider);text-align:right;font-weight:{{ c.w }};white-space:nowrap">{{ c.t }}</span></sc-for></sc-for>
+</div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:var(--space-3)"><h2 style="margin:0;font-size:22px">The trip</h2>
+<sc-for list="{{ wr.trip }}" as="t" hint-placeholder-count="5"><div style="display:flex;justify-content:space-between;gap:var(--space-3);font-size:15px;border-bottom:1px solid var(--color-divider);padding-bottom:6px"><span style="color:var(--color-neutral-800)">{{ t.k }}</span><span style="font-weight:600;text-align:right">{{ t.v }}</span></div></sc-for>
+</div>
 <div style="display:flex;flex-direction:column;gap:var(--space-3)"><h2 style="margin:0;font-size:22px">The winners</h2>
 <sc-for list="{{ wr.winners }}" as="w" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:28px 1fr auto;gap:var(--space-2);align-items:center"><i class="ph-duotone ph-crown-simple" style="font-size:22px;color:var(--color-process-yellow)"></i><span style="font-size:15px">{{ w.k }}</span><span style="font-size:16px;font-weight:600">{{ w.v }}</span></div></sc-for>
 </div>
@@ -745,6 +776,7 @@ body{background:var(--color-bg);overscroll-behavior:none}
 <sc-if value="{{ wr.noCrew }}"><div style="font-size:14px;font-style:italic;color:var(--color-neutral-700)">No crew logged on this cruise.</div></sc-if>
 </div>
 <div style="display:flex;flex-direction:column;gap:var(--space-3)"><h2 style="margin:0;font-size:22px">Wishlist</h2><div style="font-size:15px">{{ wr.wish }}</div></div>
+<div style="display:flex;gap:var(--space-2);flex-wrap:wrap"><button class="btn btn-secondary" onClick="{{ openCompare }}"><i class="ph-duotone ph-chart-bar"></i>Compare with other cruises</button><sc-if value="{{ wr.ended }}"><button class="btn btn-ghost" onClick="{{ wr.reopen }}" style="color:var(--color-neutral-700)">Reopen this cruise</button></sc-if></div>
 </div>
 </sc-if>
 
@@ -1366,7 +1398,7 @@ class Component extends DCLogic {
   fmtD(d) { return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
   fmtS(d) { return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
   short(n) { n = n || ''; if (/^at sea$/i.test(n)) return 'Sea'; return n.length > 9 ? n.split(/[ ,·]/)[0].slice(0, 9) : n; }
-  isPast(c) { if (!c.start) return false; const end = this.dateOf(c, (+c.nights || 0) + 1); return end && end.getTime() < this.state.now; }
+  isPast(c) { if (c.ended) return true; if (!c.start) return false; const end = this.dateOf(c, (+c.nights || 0) + 1); return end && end.getTime() < this.state.now; }
   statsOf(dd, n) {
     const ss = dd.sessions.filter(x => x.who === n), adj = (dd.casinoAdj || {})[n] || {}, pts = ss.reduce((a, x) => a + (+x.pts || 0), 0) + (+adj.pts || 0), net = ss.reduce((a, x) => a + (+x.net || 0), 0) + (+adj.net || 0), jp = ss.filter(x => x.jp).length;
     const bsum = this.bankSummary((dd.bank || {})[n]), hasBank = bsum.hasDone, money = hasBank ? bsum.net : net;
@@ -1412,6 +1444,18 @@ class Component extends DCLogic {
   carryFor(b, off, id) { const before = this.bankLedger(b).filter(x => x.id !== id && (x.off < off || (x.off === off && (!id || x.id < id)))); const p = before[before.length - 1]; return p ? (p.done ? p.end : p.start) : 0; }
   // Each player's free-cruise points goal on a cruise, falling back to the cruise's default.
   goalOf(c, n) { const g = (c && c.goals) || {}; return g[n] != null && g[n] !== '' ? +g[n] || 0 : +(c && c.goal) || 0; }
+  // Everything the wrap-up and the cruise comparison show, for one cruise.
+  cruiseStats(cr) {
+    const s = this.state, d = s.db[cr.id] || this.emptyData(), steps = d.steps || {}, num = v => +v || 0;
+    const per = Object.fromEntries(s.players.map(n => { const st = this.statsOf(d, n), days = Object.entries(steps).map(([off, day]) => [+off, num((day || {})[n])]).filter(([, v]) => v > 0);
+      const tot = days.reduce((a, [, v]) => a + v, 0), best = days.reduce((a, x) => (x[1] > a[1] ? x : a), [null, 0]), ws = (d.weighs || []).filter(x => x.who === n).sort((a, b) => a.off - b.off || a.id - b.id);
+      return [n, { ...st, goal: this.goalOf(cr, n), stepsTotal: tot, stepsDays: days.length, stepsAvg: days.length ? Math.round(tot / days.length) : 0, stepsBest: best[1], stepsBestOff: best[0],
+        weight: ws.length > 1 ? num(ws[ws.length - 1].lbs) - num(ws[0].lbs) : null, chalN: Object.values(d.challenges || {}).filter(w => this.claimers(w).includes(n)).length,
+        huntN: d.hunt.filter(h => h.by === n).length, trivN: st.triv, cost: this.costPer(st.money, st.pts) }]; }));
+    const spent = (d.spends || []).reduce((a, x) => a + num(x.amt), 0);
+    return { per, nights: num(cr.nights), ports: (cr.days || []).filter(x => x.off > 0 && x.off < cr.nights && !/^at sea$/i.test(x.name)).length, spent, budget: num(d.budget),
+      photos: d.photos.length, foodN: d.food.length, crewN: d.crew.length, plansN: d.plans.length, wishDone: d.notes.filter(x => x.done).length, wishN: d.notes.length };
+  }
   closedNight(x) { return x.end != null && x.end !== ''; }
   claimers(w) { return Array.isArray(w) ? w : w ? [w] : []; }
   // Keys: "off:i" for the built-in daily three, "x<id>" for ones you wrote.
@@ -1627,7 +1671,23 @@ class Component extends DCLogic {
     const wc = s.cruises.find(x => x.id === s.wrapId) || c, wd = s.db[wc.id] || this.emptyData();
     const wst = Object.fromEntries(players.map(n => [n, this.statsOf(wd, n)]));
     const top = key => { const sorted = players.filter(n => wst[n].n || key === 'xp').sort((a, b) => wst[b][key] - wst[a][key]); return sorted.length && wst[sorted[0]][key] > 0 ? sorted[0] : '—'; };
-    const wr = { ship: wc.ship, when: whenOf(wc), route: routeOf(wc),
+    const money0 = v => (v < 0 ? '−$' : '$') + Math.abs(Math.round(v)).toLocaleString(), n0 = v => (+v || 0).toLocaleString(), lbs = v => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(1).replace(/\.0$/, '') + ' lb';
+    const wcs = this.cruiseStats(wc), rankOf = xp => this.RANKS.filter(r => xp >= r[0]).pop()[1];
+    const PROWS = [['XP', x => n0(x.xp) + ' · ' + rankOf(x.xp)], ['Casino points', x => n0(x.pts) + (x.goal ? (x.pts >= x.goal ? ' ✓ goal' : ' of ' + n0(x.goal)) : '')], ['Casino win / loss', x => fmt$(x.money)], ['Cost per point', x => x.pts ? this.fmtCost(x.cost) : '—'], ['Jackpots', x => n0(x.jp)], ['Slots sessions', x => n0(x.n)],
+      ['Steps (total)', x => n0(x.stepsTotal)], ['Steps (avg / day)', x => x.stepsDays ? n0(x.stepsAvg) : '—'], ['Best steps day', x => x.stepsBest ? n0(x.stepsBest) : '—'], ['Weight change', x => lbs(x.weight)], ['Hunt finds', x => n0(x.huntN)], ['Trivia right', x => n0(x.trivN)], ['Challenges done', x => n0(x.chalN)]];
+    const bestOf = (k, hi = true) => { const vals = players.map(n => wcs.per[n][k]).filter(v => v != null); if (!vals.length) return null; return hi ? Math.max(...vals) : Math.min(...vals); };
+    const PKEY = { 'XP': 'xp', 'Casino points': 'pts', 'Casino win / loss': 'money', 'Jackpots': 'jp', 'Steps (total)': 'stepsTotal', 'Steps (avg / day)': 'stepsAvg', 'Best steps day': 'stepsBest', 'Hunt finds': 'huntN', 'Trivia right': 'trivN', 'Challenges done': 'chalN' };
+    const cmpCruises = [...s.cruises].filter(x => x.start || x.ended).sort((a, b) => (b.start || '').localeCompare(a.start || ''));
+    const cmpStats = cmpCruises.map(x => this.cruiseStats(x));
+    const cmpRows = [['Nights', st => n0(st.nights)], ['Ports', st => n0(st.ports)],
+      ...players.flatMap(n => [[n, null], ['  Casino points', st => st.per[n] ? n0(st.per[n].pts) : '—'], ['  Win / loss', st => st.per[n] ? fmt$(st.per[n].money) : '—'], ['  Cost per point', st => st.per[n] && st.per[n].pts ? this.fmtCost(st.per[n].cost) : '—'], ['  Jackpots', st => st.per[n] ? n0(st.per[n].jp) : '—'], ['  Steps avg / day', st => st.per[n] && st.per[n].stepsDays ? n0(st.per[n].stepsAvg) : '—'], ['  Weight change', st => st.per[n] ? lbs(st.per[n].weight) : '—'], ['  XP', st => st.per[n] ? n0(st.per[n].xp) : '—']]),
+      ['Trip spending', st => money0(st.spent) + (st.budget ? ' of ' + money0(st.budget) : '')], ['Photos', st => n0(st.photos)], ['Food & drinks rated', st => n0(st.foodN)], ['Crew remembered', st => n0(st.crewN)]];
+    const cmp = { cols: 'minmax(130px,auto) ' + cmpCruises.map(() => 'minmax(110px,auto)').join(' '), heads: cmpCruises.map(x => ({ ship: x.ship.replace(/^(Celebrity|Princess|Royal Caribbean|Carnival|Norwegian)\s*/, '') || x.ship, when: whenOf(x) })),
+      rows: cmpRows.map(([k, f]) => ({ k: k.trim(), w: f ? 400 : 600, v: cmpStats.map(st => (f ? f(st) : '')) })) };
+    const wr = { ship: wc.ship, when: whenOf(wc), route: routeOf(wc), ended: !!wc.ended, reopen: () => { this.setState(x => ({ cruises: x.cruises.map(y => y.id === wc.id ? { ...y, ended: false, endedAt: null } : y), active: wc.id, overlay: null, tab: 'today' })); },
+      cols: 'minmax(120px,1fr) ' + players.map(() => 'auto').join(' '), heads: players.map(name => ({ name })),
+      rows: PROWS.map(([k, f]) => { const key = PKEY[k], hi = key ? bestOf(key) : null; return { k, v: players.map(n => { const x = wcs.per[n]; return { t: f(x), w: key && players.length > 1 && hi != null && x[key] === hi && hi > 0 ? 600 : 400 }; }) }; }),
+      trip: [{ k: 'Nights', v: n0(wcs.nights) }, { k: 'Ports', v: n0(wcs.ports) }, { k: 'Trip spending', v: money0(wcs.spent) + (wcs.budget ? ' of ' + money0(wcs.budget) + ' budget' : '') }, { k: 'Plans & reservations', v: n0(wcs.plansN) }, { k: 'Photos', v: n0(wcs.photos) }, { k: 'Food & drinks rated', v: n0(wcs.foodN) }, { k: 'Crew remembered', v: n0(wcs.crewN) }, { k: 'Wishlist done', v: wcs.wishN ? wcs.wishDone + ' of ' + wcs.wishN : '—' }],
       stats: [{ k: 'ports', v: (wc.days || []).filter(x => x.off > 0 && x.off < wc.nights && !/^at sea$/i.test(x.name)).length }, { k: 'photos', v: wd.photos.length }, { k: 'casino pts', v: players.reduce((a, n) => a + wst[n].pts, 0).toLocaleString() }],
       winners: [{ k: 'XP champion', v: top('xp') }, { k: 'Money crown', v: top('net') }, { k: 'Jackpot crown', v: top('jp') }],
       photos: wd.photos.slice(0, 6).map(p => ({ bg: 'center/cover no-repeat url(' + p.src + ')' })), hasPhotos: wd.photos.length > 0,
@@ -1704,7 +1764,14 @@ class Component extends DCLogic {
           stepRows: players.map(n => { const v = +today[n] || 0, tot = Object.values(d.steps || {}).reduce((a, day) => a + (+(day || {})[n] || 0), 0), xpN = this.stepXp(v);
             return { name: n, today: v.toLocaleString(), pct: Math.min(100, v / 10000 * 100) + '%', color: v >= 6000 ? colorOf(n) : 'var(--color-neutral-500)',
               note: (xpN ? '+' + xpN + ' XP' : v ? (6000 - v).toLocaleString() + ' to go for 10 XP' : 'Not logged yet') + ' · ' + tot.toLocaleString() + ' steps this trip (' + st[n].stepXp + ' XP)' }; }),
-          openSteps: () => this.setState({ sheet: 'steps', fst: { who: players[0], off: sOff, n: String(today[players[0]] || '') } }) }; })(),
+          openSteps: () => this.setState({ sheet: 'steps', fst: { who: players[0], off: sOff, n: String(today[players[0]] || '') } }),
+          ...(() => { const lastOff = Math.max(sOff, ...Object.keys(d.steps || {}).map(Number).filter(o => ((d.steps || {})[o] && Object.values(d.steps[o]).some(v => +v > 0)))), list = days.filter(x => x.off <= lastOff);
+            const totals = players.map(n => { const vals = list.map(x => +(((d.steps || {})[x.off] || {})[n]) || 0).filter(v => v > 0); return { v: vals.length ? vals.reduce((a, b) => a + b, 0).toLocaleString() + ' · ' + Math.round(vals.reduce((a, b) => a + b, 0) / vals.length).toLocaleString() : '—' }; });
+            return { stepsAll: !!s.stepsAll, stepsAllLabel: s.stepsAll ? 'Hide day-by-day steps' : 'See steps for every day', stepsAllIcon: s.stepsAll ? 'ph-duotone ph-caret-up' : 'ph-duotone ph-list-numbers', toggleStepsAll: () => this.setState({ stepsAll: !s.stepsAll }),
+              stepCols: '1fr ' + players.map(() => Math.max(70, Math.floor(220 / players.length)) + 'px').join(' '), stepHead: players.map(name => ({ name })), stepFoot: totals,
+              stepDays: [...list].reverse().map(x => { const day = (d.steps || {})[x.off] || {}; return { label: dateLabel(x.off) + (x.off === tOff ? ' (today)' : ''), bg: x.off === tOff ? 'var(--color-accent-100)' : 'transparent',
+                cells: players.map(n => { const v = +day[n] || 0; return { v: v ? v.toLocaleString() : '—', weight: v >= 6000 ? 600 : 400, color: v >= 6000 ? colorOf(n) : 'var(--color-neutral-700)' }; }),
+                edit: () => this.setState({ sheet: 'steps', fst: { who: players[0], off: x.off, n: String(day[players[0]] || '') } }) }; }) }; })() }; })(),
       shSteps: s.sheet === 'steps', fst: s.fst || {}, fstOff: String((s.fst || {}).off ?? 0),
       fstWho: e => { const val = e.target.value; this.setState(x => ({ fst: { ...x.fst, who: val, n: String(((d.steps || {})[x.fst.off] || {})[val] || '') } })); },
       fstDay: e => { const val = parseInt(e.target.value, 10); this.setState(x => ({ fst: { ...x.fst, off: val, n: String(((d.steps || {})[val] || {})[x.fst.who] || '') } })); },
@@ -1825,7 +1892,12 @@ class Component extends DCLogic {
       fUp: s.fleetView === 'up', fHist: s.fleetView === 'hist', fClubs: s.fleetView === 'clubs', setFUp: set({ fleetView: 'up' }), setFHist: set({ fleetView: 'hist' }), setFClubs: set({ fleetView: 'clubs' }),
       upcomingRows: s.cruises.filter(x => !this.isPast(x)).map(x => ({ ship: x.ship, when: whenOf(x), route: routeOf(x), active: x.id === s.active, pick: () => this.setState({ active: x.id, overlay: null, tab: 'today', preview: null, selOff: 0, track: false }), edit: openCruiseEdit(x) })),
       pastRows: s.cruises.filter(x => this.isPast(x)).map(x => { const dd = s.db[x.id] || this.emptyData(), loved = dd.food.filter(f => f.r >= 4).length, crew = dd.crew.filter(y => y.survey || y.r >= 4).length; return { ship: x.ship, when: whenOf(x), route: routeOf(x), sample: !!x.sample, blurb: loved + ' favorites · ' + crew + ' crew to remember · ' + dd.photos.length + ' photos', wrap: () => this.setState({ overlay: 'wrap', wrapId: x.id }) }; }),
-      noPast: !s.cruises.some(x => this.isPast(x)), wrapActive: () => this.setState({ overlay: 'wrap', wrapId: c.id }), newCruise, clubs, wr,
+      noPast: !s.cruises.some(x => this.isPast(x)), wrapActive: () => this.setState({ overlay: 'wrap', wrapId: c.id }), newCruise, clubs, wr, cmp,
+      openCompare: () => this.setState({ overlay: 'fleet', fleetView: 'hist' }),
+      endHead: c.ended ? 'This cruise is over' : '🏁 Cruise or vacation over?', endLabel: c.ended ? 'See the wrap-up' : 'End this cruise & see our stats',
+      endNote: c.ended ? 'It’s saved in History. You can still add photos and notes.' : 'Moves ' + c.ship + ' to History with a full scorecard (casino, steps, weight, games, spending) you can compare with other cruises. You can reopen it later.',
+      endCruise: () => { if (c.ended) { this.setState({ overlay: 'wrap', wrapId: c.id }); return; } if (!window.confirm('End ' + c.ship + ' and move it to History? You can reopen it from the wrap-up.')) return;
+        this.setState(x => { const next = x.cruises.find(y => y.id !== c.id && !y.ended && !this.isPast(y)); return { cruises: x.cruises.map(y => y.id === c.id ? { ...y, ended: true, endedAt: new Date().toISOString() } : y), active: next ? next.id : c.id, overlay: 'wrap', wrapId: c.id }; }); },
       itinRows: days.map(x => ({ ...dayRow(x), canRemove: x.off < 0 || x.off > nights, remove: () => this.updCruise(cr => ({ days: cr.days.filter(y => y.off !== x.off) })) })),
       addBefore: () => this.updCruise(cr => { const offs = (cr.days || []).map(x => x.off), o = Math.min(0, ...offs) - 1; return { days: [...(cr.days || []), { off: o, name: 'Pre-cruise', hours: 'Hotel or travel day', aboard: '', tip: '' }] }; }),
       addAfter: () => this.updCruise(cr => { const offs = (cr.days || []).map(x => x.off), o = Math.max(+cr.nights || 0, ...offs) + 1; return { days: [...(cr.days || []), { off: o, name: 'Post-cruise', hours: 'Hotel or travel day', aboard: '', tip: '' }] }; }),
