@@ -63,8 +63,8 @@ body{background:var(--color-bg);overscroll-behavior:none}
 <div style="display:flex;justify-content:space-between;font-size:10px;letter-spacing:.12em;text-transform:uppercase"><span>{{ dl.vol }}</span><span>{{ dl.date }}</span><span>{{ dl.ed }}</span></div>
 <div style="height:1px;background:var(--color-text)"></div>
 <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);margin-top:4px">
-<h1 style="margin:0;font-size:34px;line-height:1;letter-spacing:-.02em">The Daily Voyager</h1>
-<button class="btn btn-secondary btn-icon" onClick="{{ openFleet }}" aria-label="Cruises &amp; history" style="flex:none"><i class="ph-duotone ph-books" style="font-size:20px"></i></button>
+<h1 style="margin:0;font-size:min(34px,7.3vw);line-height:1;letter-spacing:-.02em;white-space:nowrap;min-width:0">The Daily Voyager</h1>
+<div style="display:flex;gap:6px;flex:none"><button class="btn btn-secondary btn-icon" onClick="{{ openSync }}" aria-label="Send &amp; receive data" style="flex:none"><i class="ph-duotone ph-arrows-down-up" style="font-size:20px"></i></button><button class="btn btn-secondary btn-icon" onClick="{{ openFleet }}" aria-label="Cruises &amp; history" style="flex:none"><i class="ph-duotone ph-books" style="font-size:20px"></i></button></div>
 </div>
 <button class="btn btn-ghost" onClick="{{ openFleet }}" style="align-self:flex-start;padding-left:0;font-size:15px">{{ cruiseTitle }}<i class="ph-duotone ph-caret-down"></i></button>
 <div data-om-raster="true" style="margin:4px -20px 0;height:210px;overflow:hidden;position:relative">
@@ -697,7 +697,7 @@ body{background:var(--color-bg);overscroll-behavior:none}
 </div>
 </div>
 </sc-for>
-<div style="display:flex;gap:var(--space-2);flex-wrap:wrap"><button class="btn btn-primary" onClick="{{ newCruise }}"><i class="ph-duotone ph-plus"></i>Add a cruise</button><button class="btn btn-secondary" onClick="{{ openSync }}"><i class="ph-duotone ph-share-network"></i>{{ shareLabel }}</button></div>
+<div style="display:flex;gap:var(--space-2);flex-wrap:wrap"><button class="btn btn-primary" onClick="{{ newCruise }}"><i class="ph-duotone ph-plus"></i>Add a cruise</button><button class="btn btn-secondary" onClick="{{ openSync }}"><i class="ph-duotone ph-arrows-down-up"></i>{{ shareLabel }}</button></div>
 </div>
 </sc-if>
 <sc-if value="{{ fHist }}">
@@ -803,16 +803,16 @@ body{background:var(--color-bg);overscroll-behavior:none}
 
 <sc-if value="{{ ovSync }}">
 <div data-screen-label="Share" style="display:flex;flex-direction:column;gap:var(--space-8)">
-<div style="display:flex;flex-direction:column;gap:var(--space-2)"><h1 style="margin:0;font-size:32px;line-height:1">Share with {{ partner }}</h1><div style="font-size:15px;line-height:1.5;color:var(--color-neutral-800)">Each phone keeps its own copy. Send each other a data file to swap what you’ve logged: slots sessions, hunt finds, plans, food, crew and photos.</div></div>
+<div style="display:flex;flex-direction:column;gap:var(--space-2)"><h1 style="margin:0;font-size:32px;line-height:1">Send &amp; receive data</h1><div style="font-size:15px;line-height:1.5;color:var(--color-neutral-800)">Each phone keeps its own copy. To swap what you’ve logged (slots, bankroll, steps, hunt finds, plans, food, crew and photos), one phone sends a data file and the other loads it.</div></div>
 <div style="display:flex;flex-direction:column;gap:var(--space-3)">
-<div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-accent-700)">Send</div>
+<h2 style="margin:0;font-size:22px;display:flex;align-items:center;gap:8px"><i class="ph-duotone ph-paper-plane-tilt" style="color:var(--color-accent)"></i>{{ sendHead }}</h2>
 <button class="btn btn-primary" onClick="{{ exportData }}" style="align-self:flex-start;padding:14px 20px;font-size:16px"><i class="ph-duotone ph-paper-plane-tilt" style="font-size:20px"></i>Send my data</button>
 <div style="font-size:13px;line-height:1.5;color:var(--color-neutral-700)">Opens the share sheet. Pick Messages or AirDrop. Includes {{ exportSummary }}.</div>
 </div>
 <div style="display:flex;flex-direction:column;gap:var(--space-3)">
-<div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-accent-700)">Receive</div>
-<div style="font-size:13px;line-height:1.5;color:var(--color-neutral-700)">Got a file in Messages? Tap it, then Share › Save to Files. Then open it here.</div>
-<button class="btn btn-secondary" onClick="{{ pickSync }}" style="align-self:flex-start"><i class="ph-duotone ph-folder-open"></i>Open a data file</button>
+<h2 style="margin:0;font-size:22px;display:flex;align-items:center;gap:8px"><i class="ph-duotone ph-tray-arrow-down" style="color:var(--color-accent)"></i>{{ getHead }}</h2>
+<div style="font-size:14px;line-height:1.6;color:var(--color-neutral-800)">1. In Messages, tap the file, then Share › <b>Save to Files</b>.<br>2. Tap the button below and pick that file.<br>3. Choose <b>Merge</b> (add their entries to yours) or <b>Replace</b> (make this phone match theirs).</div>
+<button class="btn btn-primary" onClick="{{ pickSync }}" style="align-self:flex-start;padding:14px 20px;font-size:16px"><i class="ph-duotone ph-folder-open" style="font-size:20px"></i>{{ loadLabel }}</button>
 <input type="file" ref="{{ syncRef }}" onChange="{{ onSyncFile }}" style="display:none">
 <sc-if value="{{ hasSyncIn }}">
 <div class="card">
@@ -831,7 +831,7 @@ body{background:var(--color-bg);overscroll-behavior:none}
 <i class="ph-duotone ph-check" style="color:var(--color-accent);margin-top:2px"></i><span>No account, no sign-in, no tracking. <b>Nothing is sent to the app’s developer</b> or to anyone else, and nothing is posted online.</span>
 <i class="ph-duotone ph-check" style="color:var(--color-accent);margin-top:2px"></i><span>Your information only leaves this phone when <b>you</b> tap “Send my data” to share a file with someone you choose.</span>
 </div>
-<div style="font-size:12px;line-height:1.5;color:var(--color-neutral-700)">Because nothing is stored online, deleting the app or clearing Safari’s website data erases it. Send yourself a backup file now and then (+ › Share › Send my data).</div>
+<div style="font-size:12px;line-height:1.5;color:var(--color-neutral-700)">Because nothing is stored online, deleting the app or clearing Safari’s website data erases it. Send yourself a backup file now and then (the ⇅ button on Today › Send my data).</div>
 </div>
 <div style="font-size:13px;line-height:1.5;color:var(--color-neutral-700)">Merging adds everything new from the file and keeps all of yours. If you both changed the same entry, the file’s version wins, and something deleted on one phone can come back from the other’s file.</div>
 </div>
@@ -912,13 +912,13 @@ body{background:var(--color-bg);overscroll-behavior:none}
 <i class="ph-duotone ph-check" style="color:var(--color-accent);margin-top:2px"></i><span>No account, no sign-in, no tracking. <b>Nothing is sent to the app’s developer</b> or to anyone else, and nothing is posted online.</span>
 <i class="ph-duotone ph-check" style="color:var(--color-accent);margin-top:2px"></i><span>Your information only leaves this phone when <b>you</b> tap “Send my data” to share a file with someone you choose.</span>
 </div>
-<div style="font-size:12px;line-height:1.5;color:var(--color-neutral-700)">Because nothing is stored online, deleting the app or clearing Safari’s website data erases it. Send yourself a backup file now and then (+ › Share › Send my data).</div>
+<div style="font-size:12px;line-height:1.5;color:var(--color-neutral-700)">Because nothing is stored online, deleting the app or clearing Safari’s website data erases it. Send yourself a backup file now and then (the ⇅ button on Today › Send my data).</div>
 </div>
 <div style="font-size:15px;line-height:1.5;color:var(--color-neutral-800)">Who’s cruising? Names are used for scores, the slots contest and who found what.</div>
 <div class="field"><label>Your name</label><input class="input" placeholder="First name" value="{{ fw.a }}" onChange="{{ fwA }}"></div>
 <div class="field"><label>Travel partner (optional)</label><input class="input" placeholder="First name" value="{{ fw.b }}" onChange="{{ fwB }}"></div>
 <button class="btn btn-primary btn-block" onClick="{{ saveWelcome }}" disabled="{{ welcomeInvalid }}">Next: add your cruise</button>
-<div style="font-size:13px;line-height:1.5;color:var(--color-neutral-700)">Got a data file from your travel partner? Enter your name, tap Next, then open the file under + › Share and choose “Replace mine”.</div>
+<div style="font-size:13px;line-height:1.5;color:var(--color-neutral-700)">Got a data file from your travel partner? Enter your name, tap Next, then tap the ⇅ button at the top of Today › Load their file › “Replace mine”.</div>
 </div>
 </sc-if>
 
@@ -1733,7 +1733,7 @@ class Component extends DCLogic {
     const openCrew = () => this.setState({ sheet: 'crew', fc: { name: '', role: 'Server', where: '', r: 0, note: '', tip: false, survey: false } });
     const newCruise = () => this.setState({ sheet: 'cruise', fcr: { line: '', ship: '', start: '', nights: '7', embark: '', goal: '2500', imo: '' } });
     const partner = players[1] || 'your partner', openSync = () => this.setState({ sheet: null, overlay: 'sync', syncMsg: '' });
-    const addItems = [['ph-calendar-plus', 'Plan', openPlan], ['ph-coins', 'Slots session', openSession], ['ph-camera-plus', 'Food & drink', openFood], ['ph-user-plus', 'Crew member', openCrew], ['ph-receipt', 'Expense', openQuick('expense')], ['ph-binoculars', 'Hunt item', openQuick('clue')], ['ph-suitcase', 'Packing item', openQuick('pack')], ['ph-heart', 'Wishlist idea', openQuick('wish')], ['ph-push-pin', 'Deck spot', openQuick('spot')], ['ph-camera', 'Photo', () => this.setState({ sheet: null, tab: 'camera' })], ['ph-download-simple', 'Import schedule', () => this.setState({ sheet: null, overlay: 'import' })], ['ph-boat', 'New cruise', newCruise], ['ph-share-network', 'Share with ' + partner, openSync]].map(a => ({ icon: 'ph-duotone ' + a[0], label: a[1], go: a[2] }));
+    const addItems = [['ph-calendar-plus', 'Plan', openPlan], ['ph-coins', 'Slots session', openSession], ['ph-camera-plus', 'Food & drink', openFood], ['ph-user-plus', 'Crew member', openCrew], ['ph-receipt', 'Expense', openQuick('expense')], ['ph-binoculars', 'Hunt item', openQuick('clue')], ['ph-suitcase', 'Packing item', openQuick('pack')], ['ph-heart', 'Wishlist idea', openQuick('wish')], ['ph-push-pin', 'Deck spot', openQuick('spot')], ['ph-camera', 'Photo', () => this.setState({ sheet: null, tab: 'camera' })], ['ph-download-simple', 'Import from cruise app', () => this.setState({ sheet: null, overlay: 'import' })], ['ph-boat', 'New cruise', newCruise], ['ph-arrows-down-up', 'Send / receive data', openSync]].map(a => ({ icon: 'ph-duotone ' + a[0], label: a[1], go: a[2] }));
     const dayOpts = days.length ? days.map(x => ({ v: String(x.off), label: dateLabel(x.off) + ' · ' + this.short(x.name) })) : [{ v: '0', label: 'Day 1' }];
     const fpv = k => e => { const val = k === 'off' ? parseInt(e.target.value, 10) : e.target.value; this.setState(stt => ({ fp: { ...stt.fp, [k]: val } })); };
     const fsv = k => e => { const val = k === 'jp' ? e.target.checked : k === 'off' ? parseInt(e.target.value, 10) : e.target.value; this.setState(stt => ({ fs: { ...stt.fs, [k]: val } })); };
@@ -1901,10 +1901,10 @@ class Component extends DCLogic {
         stars: stars(x.r, r => this.upd(dd => ({ crew: dd.crew.map(y => y.id === x.id ? { ...y, r } : y) }))), edit: () => this.setState({ sheet: 'crew', fc: { ...x } }) })),
       hasSurvey: d.crew.some(x => x.survey), surveyList: d.crew.filter(x => x.survey).map(x => x.name + ' (' + x.role + (x.where ? ', ' + x.where : '') + ')').join('; '),
       spotRows: [...d.spots].sort((a, b) => a.deck - b.deck).map(sp => ({ ...sp, remove: remove('spots', sp.id) })),
-      overlayOn: !!s.overlay, closeOverlay: set({ overlay: null }), overlaySub: { fleet: 'Cruises', wrap: 'Wrap-up', itin: c.ship, import: c.ship, sync: 'Share' }[s.overlay] || '',
-      ovFleet: s.overlay === 'fleet', ovWrap: s.overlay === 'wrap', ovItin: s.overlay === 'itin', ovImport: s.overlay === 'import', ovSync: s.overlay === 'sync', partner, openSync, shareLabel: 'Share with ' + partner,
+      overlayOn: !!s.overlay, closeOverlay: set({ overlay: null }), overlaySub: { fleet: 'Cruises', wrap: 'Wrap-up', itin: c.ship, import: c.ship, sync: 'Data' }[s.overlay] || '',
+      ovFleet: s.overlay === 'fleet', ovWrap: s.overlay === 'wrap', ovItin: s.overlay === 'itin', ovImport: s.overlay === 'import', ovSync: s.overlay === 'sync', partner, openSync, shareLabel: 'Send / receive data', sendHead: 'Send to ' + partner, getHead: 'Get ' + partner + '’s data', loadLabel: 'Load ' + partner + '’s file',
       exportData: () => this.exportData(), pickSync: () => this.syncEl && this.syncEl.click(), syncRef: el => { this.syncEl = el; }, onSyncFile: e => this.onSyncFile(e),
-      exportSummary: (() => { const all = Object.values(s.db); const n = k => all.reduce((a, x) => a + ((x && x[k]) || []).length, 0); return s.cruises.length + ' cruises, ' + n('sessions') + ' slots sessions, ' + n('plans') + ' plans and ' + n('photos') + ' photos'; })(),
+      exportSummary: (() => { const all = Object.values(s.db); const n = k => all.reduce((a, x) => a + ((x && x[k]) || []).length, 0); return s.cruises.length + (s.cruises.length === 1 ? ' cruise, ' : ' cruises, ') + n('sessions') + ' slots sessions, ' + n('plans') + ' plans and ' + n('photos') + ' photos'; })(),
       hasSyncIn: !!s.syncIn, syncInWhen: s.syncIn ? 'Saved ' + new Date(s.syncIn.saved).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '',
       syncInSummary: s.syncIn ? s.syncIn.cruises.length + ' cruises · ' + Object.values(s.syncIn.db).reduce((a, x) => a + ((x && x.sessions) || []).length, 0) + ' slots sessions' : '',
       resetScores: () => this.resetScores(), syncMerge: () => this.applySync(false), syncReplace: () => this.applySync(true), syncMsg: s.syncMsg,
