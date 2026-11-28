@@ -1291,14 +1291,16 @@ class Component extends DCLogic {
       impText: '', shots: [], impBusy: false, impMsg: '', found: [], now: Date.now(),
       backdrop: null, stickers: [], selSticker: null, cutout: null, cutFor: null, seg: 'idle',
     });
+    const fixed = this.repair(this.state); Object.assign(this.state, fixed); this._repaired = !fresh && Object.keys(fixed).length > 0;
     if (fresh) Object.assign(this.state, { sheet: 'welcome', fw: { a: '', b: '' } });
     this.stream = null; this.video = null; this.thumbs = new Set();
     this.videoRef = el => { this.video = el; if (el && this.stream && el.srcObject !== this.stream) el.srcObject = this.stream; };
     this.thumbRef = el => { if (el) { this.thumbs.add(el); if (this.stream && el.srcObject !== this.stream) el.srcObject = this.stream; } };
   }
-  componentDidMount() { this._prev = this.state; this.tick = setInterval(() => this.setState({ now: Date.now() }), 30000); }
+  componentDidMount() { this._prev = this._repaired ? {} : this.state; this.tick = setInterval(() => this.setState({ now: Date.now() }), 30000); }
   componentWillUnmount() { clearInterval(this.tick); this.stopCam(); }
   componentDidUpdate() {
+    const fix = this.repair(this.state); if (Object.keys(fix).length) { this.setState(fix); return; }
     const s = this.state, ps = this._prev || {}; this._prev = s;
     const keys = ['players', 'active', 'cruises', 'db', 'brands'];
     if (keys.some(k => s[k] !== ps[k])) { const o = {}; keys.forEach(k => o[k] = s[k]); try { localStorage.setItem(this.KEY, JSON.stringify(o)); } catch (e) { console.warn('Storage full'); } }
@@ -1361,7 +1363,7 @@ class Component extends DCLogic {
   }
   applySync(replace) {
     const inc = this.state.syncIn; if (!inc) return;
-    if (replace) { this.setState({ players: inc.players || this.state.players, active: inc.active, cruises: inc.cruises, db: inc.db, brands: inc.brands || {}, syncIn: null, syncMsg: 'Replaced with the file.' }); return; }
+    if (replace) { if (!Array.isArray(inc.cruises) || !inc.cruises.length) { this.setState({ syncIn: null, syncMsg: 'That file has no cruises in it, so nothing was replaced.' }); return; } this.setState({ players: inc.players || this.state.players, active: inc.active, cruises: inc.cruises, db: inc.db, brands: inc.brands || {}, syncIn: null, syncMsg: 'Replaced with the file.' }); return; }
     // Union every list by id; on a clash the file's copy wins.
     const byId = (a, b) => { const m = new Map((a || []).map(x => [x.id, x])); (b || []).forEach(x => m.set(x.id, x)); return [...m.values()]; };
     this.setState(st => {
@@ -1391,7 +1393,24 @@ class Component extends DCLogic {
   }
   stopCam() { if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; } this.thumbs = new Set(); if (this.state.cam === 'on' || this.state.cam === 'asking') this.setState({ cam: 'idle' }); }
 
-  cur() { const s = this.state; const c = s.cruises.find(x => x.id === s.active) || s.cruises[0]; return { c, d: (c && s.db[c.id]) || this.emptyData() }; }
+  // Keeps the app drawable: at least one cruise, a valid active one, and data for each.
+  repair(st) {
+    const out = {}; let cruises = Array.isArray(st.cruises) ? st.cruises.filter(x => x && x.id) : [];
+    if (!cruises.length) {
+      // Bring back any cruise whose logged data survived without its cruise record.
+      const orphans = Object.keys(st.db || {}).filter(id => { const d = st.db[id] || {}; return ['sessions', 'plans', 'photos', 'food', 'crew', 'weighs'].some(k => (d[k] || []).length) || Object.keys(d.steps || {}).length || Object.keys(d.bank || {}).length; });
+      cruises = orphans.length ? orphans.map((id, i) => ({ id, line: '', ship: 'Recovered cruise' + (orphans.length > 1 ? ' ' + (i + 1) : ''), start: '', nights: 7, embark: '', goal: 2500, imo: '', days: [] }))
+        : [{ id: 'c' + Date.now(), line: '', ship: 'My cruise', start: '', nights: 7, embark: '', goal: 2500, imo: '', days: [] }];
+      out.cruises = cruises;
+    }
+    else if (cruises.length !== (st.cruises || []).length) out.cruises = cruises;
+    cruises.forEach(x => { if (!Array.isArray(x.days)) { out.cruises = (out.cruises || cruises).map(y => y.id === x.id ? { ...y, days: [] } : y); } });
+    const db = { ...(st.db || {}) }, blank = this.emptyData(); let dbChanged = !st.db; cruises.forEach(x => { const cur = db[x.id]; if (!cur || Object.keys(blank).some(k => cur[k] == null)) { db[x.id] = { ...blank, ...(cur || {}) }; dbChanged = true; } }); if (dbChanged) out.db = db;
+    if (!cruises.some(x => x.id === st.active)) out.active = cruises[0].id;
+    if (!Array.isArray(st.players) || !st.players.length) out.players = ['Player 1'];
+    return out;
+  }
+  cur() { const s = this.state; const c = s.cruises.find(x => x.id === s.active) || s.cruises[0] || { id: '_', line: '', ship: 'My cruise', start: '', nights: 7, embark: '', goal: 0, imo: '', days: [] }; return { c, d: { ...this.emptyData(), ...((c && s.db[c.id]) || {}) } }; }
   upd(fn) { this.setState(st => { const d = st.db[st.active] || this.emptyData(); return { db: { ...st.db, [st.active]: { ...d, ...fn(d, st) } } }; }); }
   updCruise(fn) { this.setState(st => ({ cruises: st.cruises.map(c => c.id === st.active ? { ...c, ...fn(c) } : c) })); }
   dateOf(c, off) { if (!c || !c.start) return null; const d = new Date(c.start + 'T12:00:00'); if (isNaN(d)) return null; d.setDate(d.getDate() + off); return d; }
@@ -1959,7 +1978,7 @@ class Component extends DCLogic {
         const base = { line: (f.line || '').trim(), ship: f.ship.trim(), start: f.start || '', nights: n, embark: emb, goal: parseInt(f.goal, 10) || 0, imo: (f.imo || '').replace(/\D/g, '') };
         if (f.id) { this.setState(x => ({ cruises: x.cruises.map(cr => cr.id === f.id ? { ...cr, ...base, days: build(cr.days) } : cr), sheet: null })); }
         else { const id = 'c' + Date.now(); this.setState(x => ({ cruises: [...x.cruises, { id, ...base, days: build([]) }], db: { ...x.db, [id]: this.emptyData() }, active: id, sheet: null, overlay: 'itin', preview: null, selOff: 0, brands: base.line && !x.brands[base.line] ? { ...x.brands, [base.line]: { club: base.line + ' casino club', tiers: {} } } : x.brands })); } },
-      deleteCruise: () => { const id = s.fcr.id; this.setState(x => { const cruises = x.cruises.filter(cr => cr.id !== id); const db = { ...x.db }; delete db[id]; return { cruises, db, active: x.active === id ? (cruises[0] || {}).id : x.active, sheet: null }; }); },
+      deleteCruise: () => { const id = s.fcr.id; if (!window.confirm('Delete ' + (s.fcr.ship || 'this cruise') + ' and everything logged on it? This can’t be undone.')) return; this.setState(x => { const cruises = x.cruises.filter(cr => cr.id !== id); const db = { ...x.db }; delete db[id]; return { cruises, db, active: x.active === id ? (cruises[0] || {}).id : x.active, sheet: null }; }); },
       viewerSrc: viewer ? viewer.src : '', savePhoto: () => viewer && this.savePhoto(viewer.src), viewerBg: viewer ? 'center/contain no-repeat url(' + viewer.src + ')' : 'none', deletePhoto: () => { this.upd(dd => ({ photos: dd.photos.filter(p => p.id !== s.viewerId) })); this.setState({ sheet: null }); },
     };
   }
